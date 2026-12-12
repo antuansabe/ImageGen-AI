@@ -9,7 +9,7 @@ function Navbar() {
   return (
     <AppBar position="sticky" elevation={1} sx={{ bgcolor: 'white', color: 'text.primary' }}>
       <Container maxWidth="lg">
-        <Toolbar sx={{ justifyContent: 'space-between', py: 1 }}>
+        <Toolbar disableGutters sx={{ justifyContent: 'space-between', py: 1 }}>
           {/* Logo */}
           <Box
             component={RouterLink}
@@ -25,15 +25,15 @@ function Navbar() {
               sx={{
                 fontSize: 32,
                 mr: 1,
-                color: '#1976d2',
+                color: '#433494',
                 p: 0.5,
               }}
             />
             <Typography
-              variant="h5"
+              variant="h6"
               sx={{
                 fontWeight: 700,
-                color: '#1976d2',
+                color: '#433494',
               }}
             >
               ImageGen.AI
@@ -45,20 +45,20 @@ function Navbar() {
             {isHome ? (
               <>
                 <Button
-                  color="inherit"
+                  color="inherit" sx={{display:{xs:"none",md:"inline-flex"}}}
                   onClick={() => {
                     document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })
                   }}
                 >
-                  Características
+                  Tema
                 </Button>
                 <Button
-                  color="inherit"
+                  color="inherit" sx={{display:{xs:"none",md:"inline-flex"}}}
                   onClick={() => {
                     document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' })
                   }}
                 >
-                  Cómo Funciona
+                  Encuadre
                 </Button>
                 <Button
                   component={RouterLink}
@@ -66,13 +66,13 @@ function Navbar() {
                   variant="contained"
                   startIcon={<SparklesIcon />}
                   sx={{
-                    bgcolor: '#1976d2',
+                    bgcolor: '#433494',
                     '&:hover': {
                       bgcolor: '#1565c0',
                     },
                   }}
                 >
-                  Comenzar Gratis
+                  Generador
                 </Button>
               </>
             ) : (

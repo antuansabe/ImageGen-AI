@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import {
   Container,
@@ -46,8 +47,10 @@ import { socialMediaPresets } from '../data/socialMediaPresets'
 import { promptLibrary, getAllPrompts } from '../data/promptLibrary'
 
 function Generator() {
-  const [prompt, setPrompt] = useState('')
-  const [size, setSize] = useState('1024x1024')
+  const {state}=useLocation()
+  const [prompt, setPrompt] = useState(typeof state?.prompt==='string' ? state.prompt.slice(0,3500) : '')
+  const [offline,setOffline]=useState(false)
+  const [size, setSize] = useState(['1024x1024','1792x1024','1024x1792'].includes(state?.size)?state.size:'1024x1024')
   const [quality, setQuality] = useState('standard')
   const [style, setStyle] = useState('vivid')
   const [loading, setLoading] = useState(false)
@@ -80,11 +83,6 @@ function Generator() {
 
   // Load gallery from localStorage on mount
   useEffect(() => {
-    const savedGallery = localStorage.getItem('imagegen-gallery')
-    if (savedGallery) {
-      setGallery(JSON.parse(savedGallery))
-    }
-    
     const savedSessionCost = localStorage.getItem('imagegen-session-cost')
     if (savedSessionCost) {
       setSessionCost(parseFloat(savedSessionCost))
@@ -105,10 +103,10 @@ function Generator() {
   // Fetch Azure monthly cost status from backend
   const fetchAzureCostStatus = async () => {
     try {
-      const response = await axios.get('/api/cost-status')
+      const response = await axios.get('/api/cost-status', {timeout:8000})
       setAzureCostStatus(response.data)
     } catch (error) {
-      console.error('Error fetching Azure cost status:', error)
+      setOffline(true)
     }
   }
 
@@ -166,9 +164,7 @@ function Generator() {
         ...imageData,
         timestamp: new Date().toISOString(),
       }
-      const updatedGallery = [newGalleryItem, ...gallery]
-      setGallery(updatedGallery)
-      localStorage.setItem('imagegen-gallery', JSON.stringify(updatedGallery))
+      setGallery(current => [newGalleryItem,...current].slice(0,12))
 
       // Update session cost
       const newSessionCost = sessionCost + imageData.cost
@@ -181,7 +177,7 @@ function Generator() {
       localStorage.setItem('imagegen-remaining', newRemaining.toString())
 
     } catch (err) {
-      setError(err.response?.data?.error || 'Error al generar la imagen')
+      setError('No se pudo generar la imagen. Guarda tu descripción para volver a intentarlo.')
     } finally {
       setLoading(false)
     }
@@ -210,7 +206,7 @@ function Generator() {
       } catch (error) {
         console.error('Error descargando imagen:', error)
         // Fallback to opening in new tab
-        window.open(generatedImage.url, '_blank')
+        if (/^https:\/\//i.test(generatedImage.url)) window.open(generatedImage.url, '_blank', 'noopener,noreferrer')
       }
     }
   }
@@ -349,14 +345,12 @@ function Generator() {
             timestamp: new Date().toISOString(),
             batchLabel: config.label
           }
-          const updatedGallery = [newGalleryItem, ...gallery]
-          setGallery(updatedGallery)
-          localStorage.setItem('imagegen-gallery', JSON.stringify(updatedGallery))
+      setGallery(current => [newGalleryItem,...current].slice(0,12))
           
         } catch (err) {
           console.error(`Error generating image ${i + 1}:`, err)
           results.push({
-            error: err.response?.data?.error || 'Error al generar',
+            error: 'No se pudo generar',
             label: config.label,
             config
           })
@@ -387,9 +381,10 @@ function Generator() {
   return (
     <Box sx={{ bgcolor: 'background.default', minHeight: '100vh', py: 4 }}>
       <Container maxWidth="lg">
+        {offline && <Alert severity="info" sx={{mb:2}}>No pudimos consultar el servicio. Puedes guardar tu descripción y volver a intentar más tarde.</Alert>}
         {/* Header */}
         <Box sx={{ textAlign: 'center', mb: 4 }}>
-          <Stack direction="row" spacing={1} alignItems="center" justifyContent="center" sx={{ mb: 1 }}>
+          <Stack direction={{xs:"column",sm:"row"}} spacing={1} alignItems="center" justifyContent="center" sx={{ mb: 1 }}>
             <Typography
               variant="h3"
               component="h1"
@@ -398,7 +393,7 @@ function Generator() {
                 color: '#1976d2',
               }}
             >
-              Crea Tu Imagen
+              Estudio de imagen
             </Typography>
             <Chip 
               label="Demo Portfolio" 
@@ -408,7 +403,7 @@ function Generator() {
             />
           </Stack>
           <Typography variant="h6" color="text.secondary" gutterBottom>
-            Generador Profesional de Imágenes con IA usando DALL-E 3
+            Prepara la descripción y revisa los ajustes antes de generar.
           </Typography>
           
           {/* Session Stats */}
@@ -529,18 +524,18 @@ function Generator() {
         {/* Main Content */}
         <Paper elevation={3} sx={{ mb: 4 }}>
           {/* Tabs for Presets vs Manual */}
-          <Tabs
+          <Tabs variant="scrollable" scrollButtons="auto" allowScrollButtonsMobile
             value={activeTab}
             onChange={(e, newValue) => setActiveTab(newValue)}
             sx={{ borderBottom: 1, borderColor: 'divider' }}
           >
             <Tab label="Manual" />
-            <Tab label="🎨 Presets de Redes Sociales" />
-            <Tab label="📚 Biblioteca de Prompts" />
+            <Tab label="Formatos" />
+            <Tab label="Biblioteca" />
           </Tabs>
 
           {/* Tab Content */}
-          <Box sx={{ p: 4 }}>
+          <Box sx={{ p: {xs:2,sm:4} }}>
             {/* Manual Tab */}
             {activeTab === 0 && (
               <Box>
@@ -562,10 +557,13 @@ function Generator() {
                   label="Describe tu imagen"
                   placeholder="Una ciudad futurista al atardecer con autos voladores y luces de neón..."
                   value={prompt}
-                  onChange={(e) => setPrompt(e.target.value)}
+                  onChange={(e) => setPrompt(e.target.value.slice(0,3500))}
                   sx={{ mb: 2 }}
                 />
 
+                <Box sx={{mb:2}}>
+                  <Button disabled={!prompt.trim()} component="a" download="escena.txt" href={'data:text/plain;charset=utf-8,'+encodeURIComponent([prompt,size,style,quality].join('\n'))}>Guardar descripción</Button>
+                </Box>
                 {/* Batch Mode Toggle */}
                 <FormControlLabel
                   control={

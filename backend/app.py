@@ -162,7 +162,7 @@ def cost_status():
     except RequestEntityTooLarge:
         raise
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Servicio no disponible'}), 500
 
 @app.route('/api/generate', methods=['POST'])
 def generate_image():
@@ -192,7 +192,7 @@ def generate_image():
         # ===== STEP 2: VALIDATE REQUEST =====
         data = request.get_json()
         
-        if not data or 'prompt' not in data:
+        if not isinstance(data, dict) or not isinstance(data.get('prompt'), str) or not 1 <= len(data['prompt'].strip()) <= 3500:
             return jsonify({'error': 'Prompt es requerido'}), 400
         
         prompt = data['prompt']
@@ -264,10 +264,10 @@ def generate_image():
     except RequestEntityTooLarge:
         raise
     except Exception as e:
-        app.logger.error(f'Error generando imagen: {str(e)}')
+        app.logger.error('Error de generación')
         return jsonify({
             'success': False,
-            'error': f'Error al generar imagen: {str(e)}'
+            'error': 'Error al generar imagen'
         }), 500
 
 @app.route('/api/calculate-cost', methods=['POST'])
@@ -296,7 +296,7 @@ def calculate_cost():
     except RequestEntityTooLarge:
         raise
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Servicio no disponible'}), 500
 
 if __name__ == '__main__':
     port = int(os.getenv('PORT', 5000))

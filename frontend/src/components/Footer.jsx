@@ -32,7 +32,7 @@ function Footer() {
               </Typography>
               <Stack direction="row" spacing={2}>
                 <Link
-                  href="https://github.com/Antonndromundo"
+                  href="https://github.com/antuansabe"
                   target="_blank"
                   rel="noopener noreferrer"
                   sx={{ color: 'white', '&:hover': { color: 'primary.light' } }}
@@ -56,10 +56,10 @@ function Footer() {
                 Producto
               </Typography>
               <Stack spacing={1}>
-                <Link href="#features" color="grey.400" underline="hover">
+                <Link href="/#features" color="grey.400" underline="hover">
                   Características
                 </Link>
-                <Link href="#how-it-works" color="grey.400" underline="hover">
+                <Link href="/#how-it-works" color="grey.400" underline="hover">
                   Cómo Funciona
                 </Link>
                 <Link href="/app" color="grey.400" underline="hover">
@@ -103,7 +103,7 @@ function Footer() {
             }}
           >
             <Typography variant="body2" color="grey.400">
-              © 2025 ImageGen.AI. Construido con Azure OpenAI y Material Design.
+              © {new Date().getFullYear()} ImageGen.AI. Construido con Azure OpenAI y Material Design.
             </Typography>
             <Typography variant="body2" color="grey.400">
               Desarrollado por{' '}

@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import { BrowserRouter as Router, Navigate, Routes, Route } from 'react-router-dom'
 import { Box } from '@mui/material'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
@@ -14,6 +14,7 @@ function App() {
           <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/app" element={<Generator />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Box>
         <Footer />
